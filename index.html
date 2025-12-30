@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FINAL DE UN IDIOMA v1.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew&family=Noto+Sans+Arabic&family=Noto+Sans+Devanagari&family=Noto+Sans+SC&family=Noto+Sans+KR&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            color: #00ff00;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            line-height: 1.4;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .terminal {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            border: 2px solid #00ff00;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        
+        .header .subtitle {
+            font-size: 16px;
+            color: #00aa00;
+        }
+
+        .header .subtitle a {
+            color: #00aaaa;
+            text-decoration: underline;
+        }
+
+        .header .subtitle a:hover {
+            color: #00ffff;
+        }
+
+        .info-box {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin-bottom: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .info-section {
+            margin-bottom: 20px;
+        }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-title {
+            color: #ffff00;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            margin-bottom: 8px;
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        .info-box em {
+            color: #00aaaa;
+        }
+        
+        .prompt {
+            color: #00ff00;
+            margin-bottom: 10px;
+        }
+        
+        .prompt::before {
+            content: '> ';
+            color: #ffff00;
+        }
+        
+        #input-area {
+            display: block;
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 10px;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            resize: vertical;
+            outline: none;
+        }
+        
+        textarea::placeholder {
+            color: #006600;
+        }
+        
+        button {
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 10px 30px;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        
+        button:hover {
+            background: #00ff00;
+            color: #000;
+        }
+        
+        button:active {
+            background: #ffff00;
+            color: #000;
+        }
+        
+        button:disabled {
+            color: #006600;
+            border-color: #006600;
+            cursor: not-allowed;
+        }
+        
+        button:disabled:hover {
+            background: #000;
+            color: #006600;
+        }
+        
+        #output {
+            margin-top: 30px;
+        }
+        
+        .output-line {
+            margin-bottom: 5px;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .translation-block {
+            border-left: 3px solid #00ff00;
+            padding-left: 15px;
+            margin: 15px 0;
+        }
+        
+        .lang-label {
+            color: #ffff00;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .translation-text {
+            color: #00ff00;
+            font-size: 24px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+        
+        .translation-text.hebrew, .translation-text.arabic {
+            direction: rtl;
+            font-family: 'Noto Sans Hebrew', 'Noto Sans Arabic', monospace;
+        }
+        
+        .translation-text.devanagari {
+            font-family: 'Noto Sans Devanagari', monospace;
+        }
+        
+        .translation-text.chinese {
+            font-family: 'Noto Sans SC', monospace;
+        }
+        
+        .translation-text.korean {
+            font-family: 'Noto Sans KR', monospace;
+        }
+        
+        .final-result {
+            border: 2px solid #ffff00;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .final-result h2 {
+            color: #ffff00;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .comparison-box {
+            border: 1px solid #00ff00;
+            padding: 15px;
+        }
+        
+        .comparison-box h3 {
+            color: #00aa00;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .cursor {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        
+        .loading-bar {
+            margin: 10px 0;
+            color: #ffff00;
+        }
+        
+        .error {
+            color: #ff0000;
+            border-color: #ff0000;
+        }
+
+        .credits {
+            border-top: 2px solid #00ff00;
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 14px;
+            color: #00aa00;
+        }
+
+        .credits-title {
+            color: #ffff00;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .credits p {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                font-size: 16px;
+            }
+            
+            textarea {
+                font-size: 16px;
+            }
+
+            .info-box {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="header">
+            <h1>╔═══ FINAL DE UN IDIOMA v1.0 ═══╗</h1>
+            <div class="subtitle">A partir de la lectura del posteo de <a href="https://x.com/esquizolynch/status/2005122562637148650" target="_blank">@esquizolynch</a> en X</div>
+        </div>
+
+        <div class="info-box">
+            <div class="info-section">
+                <div class="info-title">[ EL NÚCLEO ]</div>
+                <p><em>"deixar de falar com uma pessoa querida é como se tornar especialista de uma língua morta", decía el posteo.</em></p>
+                <p>Dejamos de hablar con alguien. Dejamos de poder usar ese idioma que se construyó con el otro.</p>
+                <p>Sos dueño de una lengua que ya no puedes compartir.</p>
+            </div>
+
+            <div class="info-section">
+                <div class="info-title">[ EL DISPOSITIVO ]</div>
+                <p>Este dispositivo toma tu mensaje en esa lengua muerta y lo hace viajar a través de otras lenguas que ya tampoco se hablan: sánscrito, latín, náhuatl, pali, gótico, manx.</p>
+                <p>El texto atraviesa sistemas de traducción automática, se deforma en cada paso, regresa transformado.</p>
+                <p>Lo que vuelve no es lo que enviaste, pero guarda algo reconocible.</p>
+            </div>
+
+            <div class="info-section">
+                <div class="info-title">[ LA OPERACIÓN ]</div>
+                <p>Las lenguas muertas no son museos. Son nodos activos.</p>
+                <p>El mensaje atraviesa protocolos corporativos para volver distinto.</p>
+                <p>La tecnología quiere hacernos creer que podemos automatizar todo lenguaje.</p>
+                <p>El sistema no preserva la identidad pero tampoco la aniquila del todo.</p>
+                <p>Sostenemos lo intrasferible de nuestro lenguaje a pesar de todo.</p>
+            </div>
+        </div>
+
+        <div id="input-area">
+            <div class="prompt">ESCRIBÍ TU MENSAJE EN UNA LENGUA MUERTA:</div>
+            <textarea id="message" placeholder="..."></textarea>
+            <button id="sendBtn" onclick="startJourney()">[ ENVIAR ]</button>
+        </div>
+        
+        <div id="output"></div>
+
+        <div class="credits">
+            <div class="credits-title">[ CRÉDITOS ]</div>
+            <p>Concepto y desarrollo: Gerónimo Unibaso</p>
+            <p>Inspiración poética: @esquizolynch</p>
+            <p>Tecnología: Google Translate API</p>
+        </div>
+    </div>
+
+    <script>
+        const languages = [
+            { code: 'el', name: 'GRIEGO ANTIGUO', class: 'greek' },
+            { code: 'he', name: 'HEBREO', class: 'hebrew' },
+            { code: 'ar', name: 'ÁRABE CLÁSICO', class: 'arabic' },
+            { code: 'sa', name: 'SÁNSCRITO', class: 'devanagari' },
+            { code: 'zh-CN', name: 'CHINO CLÁSICO', class: 'chinese' },
+            { code: 'ko', name: 'COREANO ANTIGUO', class: 'korean' },
+            { code: 'la', name: 'LATÍN', class: 'latin' }
+        ];
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function println(text, className = '') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = `output-line ${className}`;
+            line.innerHTML = text;
+            output.appendChild(line);
+            line.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        async function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function typeWriter(element, text, speed = 30) {
+            element.textContent = '';
+            for (let i = 0; i < text.length; i++) {
+                element.textContent += text[i];
+                await sleep(speed);
+            }
+        }
+
+        async function translate(text, targetLang) {
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                return data[0][0][0];
+            } catch (error) {
+                console.error('Translation error:', error);
+                return `[ERROR: No se pudo traducir]`;
+            }
+        }
+
+        async function startJourney() {
+            const message = document.getElementById('message').value.trim();
+            if (!message) {
+                println('> ERROR: NO SE DETECTÓ MENSAJE', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            clearOutput();
+
+            println('> INICIANDO PROTOCOLO DE TRADUCCIÓN TEMPORAL...');
+            println('> ═══════════════════════════════════════════════');
+            await sleep(1000);
+
+            const numLanguages = 3 + Math.floor(Math.random() * 3);
+            const selectedLanguages = shuffleArray(languages).slice(0, numLanguages);
+            
+            println(`> RUTA SELECCIONADA: ${numLanguages} LENGUAS MUERTAS`);
+            println(`> LENGUAS: ${selectedLanguages.map(l => l.name).join(' → ')}`);
+            println('> ═══════════════════════════════════════════════');
+            await sleep(1500);
+
+            let currentText = message;
+            const translations = [];
+
+            for (let i = 0; i < selectedLanguages.length; i++) {
+                const lang = selectedLanguages[i];
+                
+                println(`<br>> PASO ${i + 1}/${selectedLanguages.length}: TRADUCIENDO A ${lang.name}<span class="cursor">_</span>`);
+                
+                const loadingLine = document.createElement('div');
+                loadingLine.className = 'output-line loading-bar';
+                loadingLine.textContent = '> [████░░░░░░] PROCESANDO...';
+                document.getElementById('output').appendChild(loadingLine);
+                
+                const translated = await translate(currentText, lang.code);
+                
+                loadingLine.textContent = '> [██████████] COMPLETO';
+                await sleep(300);
+                
+                const block = document.createElement('div');
+                block.className = 'translation-block';
+                block.innerHTML = `
+                    <div class="lang-label">┌─ ${lang.name}</div>
+                    <div class="translation-text ${lang.class}"></div>
+                    <div class="lang-label">└─────────────────</div>
+                `;
+                document.getElementById('output').appendChild(block);
+                
+                const textElement = block.querySelector('.translation-text');
+                await typeWriter(textElement, translated, 20);
+                
+                translations.push({ language: lang.name, text: translated, class: lang.class });
+                currentText = translated;
+                
+                await sleep(800);
+            }
+
+            println('<br>> ═══════════════════════════════════════════════');
+            println('> INICIANDO RETORNO AL PRESENTE...');
+            await sleep(1000);
+            
+            const finalText = await translate(currentText, 'es');
+
+            println('<br>');
+            const finalDiv = document.createElement('div');
+            finalDiv.className = 'final-result';
+            finalDiv.innerHTML = `
+                <h2>╔═══ EL MENSAJE HA REGRESADO ═══╗</h2>
+                <div class="comparison">
+                    <div class="comparison-box">
+                        <h3>[ ORIGINAL ]</h3>
+                        <div>${message}</div>
+                    </div>
+                    <div class="comparison-box">
+                        <h3>[ TRANSFORMADO ]</h3>
+                        <div>${finalText}</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('output').appendChild(finalDiv);
+
+            println('<br>> TRANSMISIÓN COMPLETADA');
+            println('> PULSE [ ENTER ] PARA NUEVO MENSAJE');
+            
+            btn.disabled = false;
+            btn.textContent = '[ NUEVO MENSAJE ]';
+            btn.onclick = () => {
+                document.getElementById('message').value = '';
+                clearOutput();
+                btn.textContent = '[ ENVIAR ]';
+                btn.onclick = startJourney;
+            };
+        }
+
+        document.getElementById('message').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                startJourney();
+            }
+        });
+    </script>
+</body>
+</html>
